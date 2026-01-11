@@ -1,0 +1,71 @@
+const app = document.getElementById("app");
+
+// Bible book lists
+const OT = [
+  "Genesis","Exodus","Leviticus","Numbers","Deuteronomy",
+  "Joshua","Judges","Ruth","1 Samuel","2 Samuel","1 Kings","2 Kings",
+  "1 Chronicles","2 Chronicles","Ezra","Nehemiah","Esther","Job",
+  "Psalms","Proverbs","Ecclesiastes","Song of Solomon","Isaiah","Jeremiah",
+  "Lamentations","Ezekiel","Daniel","Hosea","Joel","Amos","Obadiah","Jonah",
+  "Micah","Nahum","Habakkuk","Zephaniah","Haggai","Zechariah","Malachi"
+];
+
+const NT = [
+  "John","Matthew","Mark","Luke","Acts","Romans","1 Corinthians",
+  "2 Corinthians","Galatians","Ephesians","Philippians","Colossians",
+  "1 Thessalonians","2 Thessalonians","1 Timothy","2 Timothy","Titus",
+  "Philemon","Hebrews","James","1 Peter","2 Peter","1 John","2 John",
+  "3 John","Jude","Revelation"
+];
+
+// Simple chapter counters
+let otBook = 0, otChapter = 1;
+let ntBook = 0, ntChapter = 1;
+let psalm = 1, proverb = 1;
+
+function nextOT() {
+  const reading = `${OT[otBook]} ${otChapter}`;
+  otChapter++;
+  if (otChapter > 50) { otBook++; otChapter = 1; }
+  return reading;
+}
+
+function nextNT() {
+  const reading = `${NT[ntBook]} ${ntChapter}`;
+  ntChapter++;
+  if (ntChapter > 28) { ntBook++; ntChapter = 1; }
+  return reading;
+}
+
+for (let day = 1; day <= 365; day++) {
+  const readings = [
+    nextOT(),
+    `Psalm ${psalm}`,
+    `Proverbs ${proverb}`,
+    nextNT()
+  ];
+
+  psalm = psalm < 150 ? psalm + 1 : 1;
+  proverb = proverb < 31 ? proverb + 1 : 1;
+
+  const checked = localStorage.getItem(`day${day}`) === "true";
+
+  const div = document.createElement("div");
+  div.className = "day";
+  div.innerHTML = `
+    <label>
+      <input type="checkbox" ${checked ? "checked" : ""}>
+      <strong>Day ${day}</strong>
+    </label>
+    <p><em>${readings.join(" • ")}</em></p>
+    <p><strong>Devotional:</strong> 
+      Ask God to speak through His Word today. Walk in obedience and faith.
+    </p>
+  `;
+
+  div.querySelector("input").addEventListener("change", e => {
+    localStorage.setItem(`day${day}`, e.target.checked);
+  });
+
+  app.appendChild(div);
+}
